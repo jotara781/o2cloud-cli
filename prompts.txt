@@ -1,0 +1,7 @@
+if the variables O2CLOUD_JSESSIONID and O2CLOUD_VALIDATIONKEY exist, they permit to authenticate.
+
+afaik gui-login activates GTK, WebKitGTK and the webview module.
+
+i want you to add conditional compilation to avoid the use of graphic interface so that the executable can run in a pure terminal and these dependencies are not needed.
+
+afail in cargo this can be done with conditional dependencies and compilation

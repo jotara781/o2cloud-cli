@@ -13,6 +13,10 @@ categories = ["command-line-utilities"]
 name = "o2cloud"
 path = "src/main.rs"
 
+[features]
+default = ["gui"]
+gui = ["dep:wry", "dep:gtk", "dep:winit"]
+
 [dependencies]
 clap = { version = "4", features = ["derive", "env"] }
 reqwest = { version = "0.12", features = ["json", "cookies", "multipart", "rustls-tls", "gzip", "brotli", "deflate", "stream"], default-features = false }
@@ -21,7 +25,7 @@ serde_json = "1"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "fs", "io-util", "time"] }
 tokio-util = { version = "0.7", features = ["io"] }
 futures-util = "0.3"
-wry = "0.57"
+wry = { version = "0.57", optional = true }
 url = "2"
 thiserror = "2"
 dirs = "7"
@@ -37,10 +41,10 @@ libc = "0.2"
 # The login window: GTK on Linux (WebKitGTK needs it, and it works on
 # Wayland too); winit elsewhere.
 [target.'cfg(target_os = "linux")'.dependencies]
-gtk = "0.18"
+gtk = { version = "0.18", optional = true }
 
 [target.'cfg(not(target_os = "linux"))'.dependencies]
-winit = "0.30"
+winit = { version = "0.30", optional = true }
 
 [profile.release]
 lto = "thin"

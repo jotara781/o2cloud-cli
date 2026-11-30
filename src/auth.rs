@@ -1,6 +1,7 @@
 use crate::api::O2Client;
 use crate::config::{self, AuthConfig};
 use crate::error::O2Error;
+#[cfg(feature = "gui")]
 use crate::webview;
 
 /// Run the full login flow and persist tokens to disk.
@@ -15,6 +16,7 @@ use crate::webview;
 /// 4. Hand the code to O2 Cloud in the same session → `JSESSIONID` and
 ///    `validationKey` cookies
 /// 5. Save tokens to `~/.config/o2cli/auth.json`
+#[cfg(feature = "gui")]
 pub async fn login() -> Result<AuthConfig, O2Error> {
     let client = O2Client::new("")?;
 
@@ -59,6 +61,13 @@ pub async fn login() -> Result<AuthConfig, O2Error> {
     eprintln!("✓ Login successful — tokens saved");
 
     Ok(config)
+}
+
+#[cfg(not(feature = "gui"))]
+pub async fn login() -> Result<AuthConfig, O2Error> {
+    Err(O2Error::Invalid(
+        "this build has no login window; set O2CLOUD_JSESSIONID and O2CLOUD_VALIDATIONKEY, then run `o2cloud login`".into(),
+    ))
 }
 
 /// Log in with the `JSESSIONID` and `validationkey` cookies of a browser
@@ -109,6 +118,7 @@ pub async fn login_manual(jsessionid: &str, validationkey: &str) -> Result<AuthC
 /// The login window is still shown (phone number + SMS); the difference
 /// is that the token exchange happens client-side and yields a renewable
 /// token.
+#[cfg(feature = "gui")]
 pub async fn login_native(client_id: &str, client_secret: &str) -> Result<AuthConfig, O2Error> {
     // The native flow identifies as the mobile app, so it uses an
     // app-style `ipad-omh-…` device ID (not the web client's `web-…`).
@@ -181,4 +191,9 @@ mod tests {
     fn test_clean_cookie_value_rejects_empty() {
         assert!(clean_cookie_value("--validationkey", "  \t").is_err());
     }
+}
+
+#[cfg(not(feature = "gui"))]
+pub async fn login_native(_client_id: &str, _client_secret: &str) -> Result<AuthConfig, O2Error> {
+    Err(O2Error::Invalid("mobile-app login requires the GUI feature; use browser cookies with O2CLOUD_JSESSIONID and O2CLOUD_VALIDATIONKEY".into()))
 }

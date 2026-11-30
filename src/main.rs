@@ -13,6 +13,7 @@ mod report;
 mod throttle;
 mod ui;
 mod util;
+#[cfg(feature = "gui")]
 mod webview;
 
 use std::path::PathBuf;

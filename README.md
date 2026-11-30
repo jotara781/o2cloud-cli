@@ -72,6 +72,14 @@ cargo build --release
 ./target/release/o2cloud --help
 ```
 
+For a terminal-only build without GTK, WebKitGTK, or WebView2 dependencies, disable default features:
+
+```bash
+cargo build --release --no-default-features
+```
+
+This build accepts the browser session cookies through `O2CLOUD_JSESSIONID` and `O2CLOUD_VALIDATIONKEY` (or the equivalent `login` flags). It does not include the login window; provide both cookie values when running `o2cloud login`.
+
 </details>
 
 ## 🚀 Quick start
